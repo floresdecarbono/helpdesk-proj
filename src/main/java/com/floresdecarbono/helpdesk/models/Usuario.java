@@ -19,6 +19,7 @@ import java.util.List;
 @Setter
 @EqualsAndHashCode
 @ToString
+@Data
 
 @Entity
 public class Usuario implements UserDetails {
@@ -39,6 +40,14 @@ public class Usuario implements UserDetails {
     public Usuario(String email, String password, Cargo role) {
         this.email = email;
         this.password = password;
+        this.role = role;
+        this.active = true;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Usuario(String email, String password, String role) {
+        this.email = email;
+        this.password = password;
         setRole(role);
         this.active = true;
         this.createdAt = LocalDateTime.now();
@@ -48,9 +57,9 @@ public class Usuario implements UserDetails {
         return this.role != null ? this.role.getValue() : null;
     }
 
-    public void setRole(Cargo role) {
+    public void setRole(String role) {
         logger.info("Setando cargo {} no construtor", role);
-        this.role = role;
+        this.role = Cargo.setValue(role);
     }
 
 

@@ -1,12 +1,15 @@
 package com.floresdecarbono.helpdesk.controllers;
 
 import com.floresdecarbono.helpdesk.models.Ticket;
+import com.floresdecarbono.helpdesk.models.dtos.TicketRequestDTO;
+import com.floresdecarbono.helpdesk.models.dtos.TicketResponseDTO;
 import com.floresdecarbono.helpdesk.services.TicketService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @RestController
@@ -21,67 +24,76 @@ public class TicketController {
     }
 
     @GetMapping
-    ResponseEntity<List<Ticket>> index() {
+    ResponseEntity<List<TicketResponseDTO>> index() {
         return ResponseEntity.ok().body(service.index());
     }
 
     @GetMapping("/{id}")
-    ResponseEntity<Ticket> get(@PathVariable Long id) {
+    ResponseEntity<TicketResponseDTO> get(@PathVariable Long id) {
         return ResponseEntity.ok().body(service.findOne(id));
     }
 
     @GetMapping("/status/{status}")
-    ResponseEntity<List<Ticket>> getByStatus(@PathVariable String status) {
+    ResponseEntity<List<TicketResponseDTO>> getByStatus(@PathVariable String status) {
         return ResponseEntity.ok().body(service.findByStatus(status));
     }
 
     @GetMapping("/prioridade/{prioridade}")
-    ResponseEntity<List<Ticket>> getByPrioridade(@PathVariable String prioridade) {
+    ResponseEntity<List<TicketResponseDTO>> getByPrioridade(@PathVariable String prioridade) {
         return ResponseEntity.ok().body(service.findByPrioridade(prioridade));
     }
 
     @GetMapping("/solicitante/{id}")
-    ResponseEntity<List<Ticket>> getBySolicitante(@PathVariable Long id) {
+    ResponseEntity<List<TicketResponseDTO>> getBySolicitante(@PathVariable Long id) {
         return ResponseEntity.ok().body(service.findBySolicitante(id));
     }
 
     @GetMapping("/atendente/{id}")
-    ResponseEntity<List<Ticket>> getByAtendente(@PathVariable Long id) {
+    ResponseEntity<List<TicketResponseDTO>> getByAtendente(@PathVariable Long id) {
         return ResponseEntity.ok().body(service.findByAtendente(id));
     }
 
+
     @PostMapping
-    ResponseEntity<Ticket> save(@RequestBody Ticket ticket) {
+    ResponseEntity<TicketResponseDTO> save(@RequestBody TicketRequestDTO ticket) {
         System.out.println("ENTROU NO CONTROLLER :D");
 
         logger.info("Salvando ticket na base de dados");
         return ResponseEntity.status(201).body(service.abrirTicket(ticket));
     }
 
-    @PostMapping("/{id}")
-    ResponseEntity<Ticket> atenderTicket(@PathVariable Long id) {
-        Ticket ticket = service.atenderTicket(id);
+    @PostMapping("/abrir/{id}")
+    ResponseEntity<TicketResponseDTO> atenderTicket(@PathVariable Long id) {
+        TicketResponseDTO ticket = service.atenderTicket(id);
 
         if (ticket == null) return ResponseEntity.badRequest().build();
         return ResponseEntity.status(201).body(ticket);
     }
 
     @PutMapping("/{id}")
-    ResponseEntity<Ticket> atualizarStatus(@PathVariable Long id, @RequestBody String status) {
-        Ticket ticket = service.atualizarStatus(id, status);
+    ResponseEntity<TicketResponseDTO> atualizarStatus(@PathVariable Long id, @RequestBody String status) {
+        TicketResponseDTO ticket = service.atualizarStatus(id, status);
+
+        if (ticket == null) return ResponseEntity.badRequest().build();
+        return ResponseEntity.status(201).body(ticket);
+    }
+
+    @PostMapping("/fechar/{id}")
+    ResponseEntity<TicketResponseDTO> fecharTicket(@PathVariable Long id) {
+        TicketResponseDTO ticket = service.fecharTicket(id);
 
         if (ticket == null) return ResponseEntity.badRequest().build();
         return ResponseEntity.status(201).body(ticket);
     }
 
     @PutMapping()
-    ResponseEntity<Ticket> update(@RequestBody Ticket novoTicket) {
+    ResponseEntity<TicketResponseDTO> update(@RequestBody Ticket novoTicket) {
         logger.info("Atualizando ticket na base de dados");
         return ResponseEntity.status(201).body(service.update(novoTicket));
     }
 
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> delete(@PathVariable Long id) {
+    ResponseEntity<Void> delete(@PathVariable Long id) throws AccessDeniedException {
         logger.info("Deletando ticket na base de dados");
         service.delete(id);
         return ResponseEntity.noContent().build();

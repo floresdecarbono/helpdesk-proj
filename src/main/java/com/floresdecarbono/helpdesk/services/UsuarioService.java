@@ -1,5 +1,8 @@
 package com.floresdecarbono.helpdesk.services;
 
+import com.floresdecarbono.helpdesk.mappers.UsuarioMapper;
+import com.floresdecarbono.helpdesk.models.dtos.UsuarioRequestDTO;
+import com.floresdecarbono.helpdesk.models.dtos.UsuarioResponseDTO;
 import com.floresdecarbono.helpdesk.repositories.UsuarioRepository;
 import com.floresdecarbono.helpdesk.models.Usuario;
 import org.springframework.stereotype.Service;
@@ -15,29 +18,37 @@ public class UsuarioService {
         this.repository = repository;
     }
 
-    public List<Usuario> index() {
-        return repository.findAll();
+    public List<UsuarioResponseDTO> index() {
+        return UsuarioMapper.INSTANCE
+                .usuariosToUsuarioResponseDTOs(repository.findAll());
     }
 
-    public Usuario findOne(Long id) {
-        return repository.findById(id)
+    public UsuarioResponseDTO findOne(Long id) {
+        Usuario usuario = repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário de ID " + id + " não existe."));
+
+        return UsuarioMapper.INSTANCE
+                .usuarioToUsuarioResponseDTO(usuario);
     }
 
-    public Usuario save(Usuario usuario) {
-        return repository.save(usuario);
+    public UsuarioResponseDTO save(UsuarioRequestDTO request) {
+        Usuario usuario = UsuarioMapper.INSTANCE.usuarioRequestDTOTOUsuario(request);
+        repository.save(usuario);
+
+        return UsuarioMapper.INSTANCE.
+                usuarioToUsuarioResponseDTO(usuario);
     }
 
-    public Usuario update(Usuario novoUsuario) {
-        try {
-            if (!repository.existsById(novoUsuario.getId())) {
-                throw new IllegalArgumentException();
-            }
-        } catch (Exception err) {
-            System.err.println("Usuário de ID " + novoUsuario.getId() + " não existe: " + err.getMessage());
+    public UsuarioResponseDTO update(Long id, UsuarioRequestDTO request) {
+        if (!repository.existsById(id)) {
+            throw new IllegalArgumentException();
         }
 
-        return repository.save(novoUsuario);
+        Usuario usuario = UsuarioMapper.INSTANCE.usuarioRequestDTOTOUsuario(request);
+        usuario.setId(id);
+        repository.save(usuario);
+
+        return UsuarioMapper.INSTANCE.usuarioToUsuarioResponseDTO(usuario);
     }
 
     public void delete(Long id) {

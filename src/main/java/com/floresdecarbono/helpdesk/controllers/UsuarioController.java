@@ -1,5 +1,7 @@
 package com.floresdecarbono.helpdesk.controllers;
 
+import com.floresdecarbono.helpdesk.models.dtos.UsuarioRequestDTO;
+import com.floresdecarbono.helpdesk.models.dtos.UsuarioResponseDTO;
 import com.floresdecarbono.helpdesk.services.UsuarioService;
 import com.floresdecarbono.helpdesk.models.Usuario;
 import org.slf4j.Logger;
@@ -21,30 +23,33 @@ public class UsuarioController {
     }
 
     @GetMapping
-    ResponseEntity<List<Usuario>> index() {
+    ResponseEntity<List<UsuarioResponseDTO>> index() {
         return ResponseEntity.ok().body(service.index());
     }
 
     @GetMapping("/{id}")
-    ResponseEntity<Usuario> get(@PathVariable Long id) {
+    ResponseEntity<UsuarioResponseDTO> get(@PathVariable Long id) {
         return ResponseEntity.ok().body(service.findOne(id));
     }
 
     @PostMapping
-    ResponseEntity<Usuario> save(@RequestBody Usuario usuario) {
+    ResponseEntity<UsuarioResponseDTO> save(@RequestBody UsuarioRequestDTO request) {
         logger.info("Salvando usuário na base de dados");
-        return ResponseEntity.status(201).body(service.save(usuario));
+
+        return ResponseEntity.status(201).body(service.save(request));
     }
 
     @PutMapping("/{id}")
-    ResponseEntity<Usuario> update(@PathVariable Long id, @RequestBody Usuario novoUsuario) {
+    ResponseEntity<UsuarioResponseDTO> update(@PathVariable Long id, @RequestBody UsuarioRequestDTO request) {
         logger.info("Atualizando usuário na base de dados");
-        return ResponseEntity.status(201).body(service.update(novoUsuario));
+
+        return ResponseEntity.status(201).body(service.update(id, request));
     }
 
     @DeleteMapping("/{id}")
     ResponseEntity<Void> delete(@PathVariable Long id) {
         logger.info("Deletando usuário na base de dados");
+
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

@@ -32,8 +32,11 @@ public class SecurityFilter extends OncePerRequestFilter {
 
         if (token != null) {
             var email = tokenService.validateToken(token);
+            System.out.println(email);
 
             UserDetails user = usuarioRepository.findByEmail(email);
+            System.out.println(user);
+
             System.out.println(user.getUsername() + " " + user.getAuthorities());
 
             var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());

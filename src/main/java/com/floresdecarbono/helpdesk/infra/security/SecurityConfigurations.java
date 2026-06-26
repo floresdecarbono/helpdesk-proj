@@ -38,6 +38,8 @@ public class SecurityConfigurations {
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/usuarios").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/categorias").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/categorias/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/tickets").hasAnyRole("ATENDENTE", "SOLICITANTE") // declara quais reqs http devem ser autenticadas
                         .requestMatchers(HttpMethod.PUT, "/tickets/{id}").hasRole("ATENDENTE")
                         .requestMatchers(HttpMethod.POST, "/tickets/{id}").hasRole("ATENDENTE")
