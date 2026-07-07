@@ -79,10 +79,10 @@ public class TicketService {
     }
 
     public TicketResponseDTO abrirTicket(TicketRequestDTO ticketRequestDTO) {
-        Usuario autenticado = getAutenticado();
+        Usuario autenticado = UsuarioService.getAutenticado();
         System.out.println("ID do usuário: " + autenticado.getId() + ", cargo: " + autenticado.getRole());
 
-        if (autenticadoHasHole(Cargo.SOLICITANTE)) {
+        if (UsuarioService.autenticadoHasHole(Cargo.SOLICITANTE)) {
             Ticket ticket = new Ticket(ticketRequestDTO.titulo(), ticketRequestDTO.descricao(), ticketRequestDTO.prioridade());
             Categoria cat = categoriaService.findOne(ticketRequestDTO.categoriaId());
 
@@ -103,18 +103,18 @@ public class TicketService {
     }
 
     public TicketResponseDTO atenderTicket(Long id) {
-        if (!autenticadoHasHole(Cargo.ATENDENTE)) {
+        if (!UsuarioService.autenticadoHasHole(Cargo.ATENDENTE)) {
             return null;
         }
 
         Ticket ticket = ticketRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Ticket de ID " + id + " não existe."));
-        ticket.setAtendente(getAutenticado());
+        ticket.setAtendente(UsuarioService.getAutenticado());
         ticket.setStatus(TicketStatus.EM_ATENDIMENTO);
 
         AuditLog log = new AuditLog(
-                String.format("[ATENDENTE] %s iniciou o atendimento do Ticket de ID %d", getAutenticado().getEmail(), ticket.getId()),
-                getAutenticado(), ticket);
+                String.format("[ATENDENTE] %s iniciou o atendimento do Ticket de ID %d", UsuarioService.getAutenticado().getEmail(), ticket.getId()),
+                UsuarioService.getAutenticado(), ticket);
         auditLogRepository.save(log);
 
         return TicketMapper.INSTANCE
@@ -122,7 +122,7 @@ public class TicketService {
     }
 
     public TicketResponseDTO atualizarStatus(Long id, String status) {
-        if (!autenticadoHasHole(Cargo.ATENDENTE)) {
+        if (!UsuarioService.autenticadoHasHole(Cargo.ATENDENTE)) {
             return null;
         }
         Ticket ticket = ticketRepository.findById(id)
@@ -130,8 +130,8 @@ public class TicketService {
         ticket.setStatus(status);
 
         AuditLog log = new AuditLog(
-                String.format("[ATENDENTE] %s atualizou o status do Ticket %d para %s",getAutenticado().getEmail(), ticket.getId(), status),
-                getAutenticado(), ticket);
+                String.format("[ATENDENTE] %s atualizou o status do Ticket %d para %s", UsuarioService.getAutenticado().getEmail(), ticket.getId(), status),
+                UsuarioService.getAutenticado(), ticket);
         auditLogRepository.save(log);
 
         return TicketMapper.INSTANCE
@@ -139,7 +139,7 @@ public class TicketService {
     }
 
     public TicketResponseDTO fecharTicket(Long id) {
-        if (!autenticadoHasHole(Cargo.ATENDENTE)) {
+        if (!UsuarioService.autenticadoHasHole(Cargo.ATENDENTE)) {
             return null;
         }
 
@@ -148,8 +148,8 @@ public class TicketService {
         ticket.setStatus(TicketStatus.RESOLVIDO);
 
         AuditLog log = new AuditLog(
-                String.format("[ATENDENTE] %s fechou o Ticket %d",getAutenticado().getEmail(), ticket.getId()),
-                getAutenticado(), ticket);
+                String.format("[ATENDENTE] %s fechou o Ticket %d", UsuarioService.getAutenticado().getEmail(), ticket.getId()),
+                UsuarioService.getAutenticado(), ticket);
         auditLogRepository.save(log);
 
         return TicketMapper.INSTANCE
@@ -157,7 +157,7 @@ public class TicketService {
     }
 
     public TicketResponseDTO update(Ticket novoTicket) {
-        if (!autenticadoHasHole(Cargo.SOLICITANTE)) {
+        if (!UsuarioService.autenticadoHasHole(Cargo.SOLICITANTE)) {
             return null;
         }
 
@@ -166,8 +166,8 @@ public class TicketService {
         }
 
         AuditLog log = new AuditLog(
-                String.format("[SOLICITANTE] %s atualizou o Ticket %d",getAutenticado().getEmail(), novoTicket.getId()),
-                getAutenticado(), novoTicket);
+                String.format("[SOLICITANTE] %s atualizou o Ticket %d", UsuarioService.getAutenticado().getEmail(), novoTicket.getId()),
+                UsuarioService.getAutenticado(), novoTicket);
         auditLogRepository.save(log);
 
         return TicketMapper.INSTANCE
@@ -176,26 +176,18 @@ public class TicketService {
 
 
     public void delete(Long id) throws AccessDeniedException {
-        if (!autenticadoHasHole(Cargo.SOLICITANTE)) {
+        if (!UsuarioService.autenticadoHasHole(Cargo.SOLICITANTE)) {
             throw new AccessDeniedException("Permissão não concedida.");
         }
 
         if (ticketRepository.existsById(id)) ticketRepository.deleteById(id);
+        else throw new IllegalArgumentException("Ticket de ID " + id + " não existe.");
 
         AuditLog log = new AuditLog(
-                String.format("[SOLICITANTE] %s deletou o Ticket %d",getAutenticado().getEmail(), id),
-                getAutenticado(), null);
+                String.format("[SOLICITANTE] %s deletou o Ticket %d",UsuarioService.getAutenticado().getEmail(), id),
+                UsuarioService.getAutenticado(), null);
         auditLogRepository.save(log);
     }
 
-    protected Usuario getAutenticado() {
-        return (Usuario) Objects.requireNonNull(SecurityContextHolder
-                .getContext().getAuthentication())
-                .getPrincipal();
-    }
-
-    protected boolean autenticadoHasHole(Cargo role) {
-        return getAutenticado().getRole().equals(role.getValue());
-    }
 
 }

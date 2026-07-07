@@ -3,11 +3,14 @@ package com.floresdecarbono.helpdesk.services;
 import com.floresdecarbono.helpdesk.mappers.UsuarioMapper;
 import com.floresdecarbono.helpdesk.models.dtos.UsuarioRequestDTO;
 import com.floresdecarbono.helpdesk.models.dtos.UsuarioResponseDTO;
+import com.floresdecarbono.helpdesk.models.enums.Cargo;
 import com.floresdecarbono.helpdesk.repositories.UsuarioRepository;
 import com.floresdecarbono.helpdesk.models.Usuario;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UsuarioService {
@@ -61,6 +64,16 @@ public class UsuarioService {
         } catch (Exception err) {
             System.err.println("Usuário de ID" + id + " não existe: " + err.getMessage());
         }
+    }
+
+    protected static Usuario getAutenticado() {
+        return (Usuario) Objects.requireNonNull(SecurityContextHolder
+                        .getContext().getAuthentication())
+                .getPrincipal();
+    }
+
+    protected static boolean autenticadoHasHole(Cargo role) {
+        return getAutenticado().getRole().equals(role.getValue());
     }
 
 }
